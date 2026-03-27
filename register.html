@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<style>
+body {
+    background:#074207c6;
+    color:rgb(255, 255, 255);
+    font-family:Arial;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.box {
+    background:#1e293b;
+    padding:30px;
+    border-radius:10px;
+    width:300px;
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button {
+    width:100%;
+    padding:10px;
+    background:#38bdf8;
+    border:none;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Register</h2>
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="register()">Register</button>
+
+<p>May account na? <a href="login.html">Login</a></p>
+</div>
+
+<script>
+function register(){
+    let user = username.value;
+    let pass = password.value;
+
+    if(user=="" || pass==""){
+        alert("Fill all fields!");
+        return;
+    }
+
+    localStorage.setItem("user", user);
+    localStorage.setItem("pass", pass);
+
+    alert("Registered!");
+    window.location.href="login.html";
+}
+</script>
+
+</body>
+</html>

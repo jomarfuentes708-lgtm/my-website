@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+
+        #welcome {
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .post {
+            background-color: #e4e6eb;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        button {
+            padding: 5px 10px;
+            background-color: #1877f2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>My Facebook-like Dashboard</h1>
+</header>
+
+<div class="container">
+    <p id="welcome"></p>
+
+    <!-- Input para gumawa ng post -->
+   
+     
+    <button onclick="addPost()">Post</button>
+
+    <input type="text" id="newPost" placeholder="What's on your mind?" style="width:100%; padding:10px; margin-bottom:10px;">
+
+
+    <!-- Feed -->
+            <strong>John Doe:</strong> Hello! This is my first post. 🎉
+        </div>
+        <div class="post">
+            <strong>Jane Smith:</strong> Loving this dashboard! 😎
+        </div>
+    </div>
+
+    <button onclick="logout()">Logout</button>
+</div>
+<script>
+    // Kunin ang username mula sa login
+    const username = localStorage.getItem('username');
+    document.getElementById('welcome').textContent = `Welcome back, ${username}!`;
+
+    function logout() {
+        localStorage.removeItem('username');
+        window.location.href = 'index.html';
+    }
+</script>
+
+
+</body>
+
+<script>
+function addPost() {
+    const postText = document.getElementById('newPost').value.trim();
+    if(postText === "") {
+        alert("Please write something before posting!");
+        return;
+    }
+
+    const newDiv = document.createElement('div');
+    newDiv.className = 'post';
+    newDiv.innerHTML = `<strong>${localStorage.getItem('username')}:</strong> ${postText}`;
+
+    const feed = document.getElementById('feed');
+    feed.insertBefore(newDiv, feed.firstChild);
+
+    document.getElementById('newPost').value = "";
+}
+</script>
+</html>

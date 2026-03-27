@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RHU Patient System </title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #0f172a;
+            color: white;
+        }
+
+        header {
+            background: #020617;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav button {
+            margin-left: 10px;
+            background: #38bdf8;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 80%;
+            margin: 20px auto;
+        }
+
+        .form-box {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 28%;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button.add-btn {
+            padding: 10px 20px;
+            background: #38bdf8;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .patient-card {
+            background: #1e293b;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .status-pending {
+            background: orange;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .status-checked {
+            background: green;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        #patientModal {
+            display:none;
+            position:fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background:rgba(0,0,0,0.7);
+            justify-content:center;
+            align-items:center;
+        }
+
+        .modal-content {
+            background:#1e293b;
+            padding:20px;
+            border-radius:10px;
+            width:400px;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <span>🏥 RHU System </span>
+    <nav>
+        <button onclick="exportData()">Export</button>
+        <input type="file" onchange="importData(event)">
+    </nav>
+</header>
+
+<div class="container">
+
+<input type="text" id="search" placeholder="Search..." onkeyup="searchPatient()">
+
+<div class="form-box">
+    <h3>Add Patient</h3>
+    <input id="firstName" placeholder="First Name">
+    <input id="middleName" placeholder="Middle Name">
+    <input id="lastName" placeholder="Last Name">
+    <input id="age" type="number" placeholder="Age">
+    <input id="barangay" placeholder="Barangay">
+    <br><br>
+    <button class="add-btn" onclick="addPatient()">Add</button>
+</div>
+
+<div id="stats">
+    Total: <span id="total">0</span> |
+    Pending: <span id="pending">0</span> |
+    Checked: <span id="checked">0</span>
+</div>
+
+<div id="patientCards"></div>
+
+</div>
+
+<!-- MODAL -->
+<div id="patientModal">
+    <div class="modal-content">
+        <h3>Patient Details</h3>
+        <p id="modalName"></p>
+        <p id="modalAge"></p>
+        <p id="modalBarangay"></p>
+        <p id="modalDate"></p>
+        <textarea id="modalRemarks"></textarea><br><br>
+        <button onclick="saveRemarks()">Save</button>
+        <button onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+
+if(localStorage.getItem("loggedIn") !== "true"){
+    window.location.href = "login.html";
+}
+
+let patients = [];
+let currentIndex = null;
+
+/* LOAD */
+window.onload = function(){
+    let data = localStorage.getItem("patients");
+    if(data){
+        patients = JSON.parse(data);
+        displayPatients();
+    }
+}
+
+/* ADD */
+function addPatient(){
+    let first = firstName.value;
+    let middle = middleName.value;
+    let last = lastName.value;
+    let age = age.value;
+    let barangay = barangay.value;
+
+    if(first==""||last==""||age==""||barangay==""){
+        alert("Fill all fields");
+        return;
+    }
+
+    let patient = {
+        id: Date.now(),
+        firstName:first,
+        middleName:middle,
+        lastName:last,
+        age:age,
+        barangay:barangay,
+        date: new Date().toLocaleDateString(),
+        status:"⏳ Pending",
+        remarks:""
+    };
+
+    patients.push(patient);
+    saveData();
+    displayPatients();
+
+    document.querySelectorAll("input").forEach(i=>i.value="");
+}
+
+/* DISPLAY */
+function displayPatients(){
+    let container = document.getElementById("patientCards");
+    container.innerHTML="";
+
+    patients.forEach((p,i)=>{
+        let card = document.createElement("div");
+        card.className="patient-card";
+
+        let statusClass = p.status=="⏳ Pending"?"status-pending":"status-checked";
+
+        card.innerHTML=`
+        <div onclick="showDetails(${i})" style="cursor:pointer">
+            <strong>${p.firstName} ${p.middleName} ${p.lastName}</strong><br>
+            Age: ${p.age}<br>
+            Barangay: ${p.barangay}<br>
+            Date: ${p.date}
+        </div>
+
+        <div>
+            <button class="${statusClass}" onclick="toggleStatus(${i})">${p.status}</button>
+            <button onclick="deletePatient(${i})">❌</button>
+        </div>
+        `;
+
+        container.appendChild(card);
+    });
+
+    updateStats();
+}
+
+/* STATUS */
+function toggleStatus(i){
+    patients[i].status = patients[i].status=="⏳ Pending"?"✅ Checked":"⏳ Pending";
+    saveData();
+    displayPatients();
+}
+
+/* DELETE */
+function deletePatient(i){
+    if(confirm("Delete?")){
+        patients.splice(i,1);
+        saveData();
+        displayPatients();
+    }
+}
+
+/* SEARCH */
+function searchPatient(){
+    let val = document.getElementById("search").value.toLowerCase();
+
+    let filtered = patients.filter(p=>{
+        let name = `${p.firstName} ${p.middleName} ${p.lastName}`.toLowerCase();
+        return name.includes(val) || p.barangay.toLowerCase().includes(val);
+    });
+
+    let container = document.getElementById("patientCards");
+    container.innerHTML="";
+
+    filtered.forEach((p,i)=>{
+        container.innerHTML += `<div class="patient-card">${p.firstName} ${p.lastName}</div>`;
+    });
+}
+
+/* MODAL */
+function showDetails(i){
+    currentIndex=i;
+    let p=patients[i];
+
+    modalName.innerText = p.firstName+" "+p.lastName;
+    modalAge.innerText = "Age: "+p.age;
+    modalBarangay.innerText = "Barangay: "+p.barangay;
+    modalDate.innerText = "Date: "+p.date;
+    modalRemarks.value = p.remarks;
+
+    document.getElementById("patientModal").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("patientModal").style.display="none";
+}
+
+function saveRemarks(){
+    patients[currentIndex].remarks = modalRemarks.value;
+    saveData();
+    closeModal();
+}
+
+/* STORAGE */
+function saveData(){
+    localStorage.setItem("patients", JSON.stringify(patients));
+}
+
+/* STATS */
+function updateStats(){
+    total.innerText = patients.length;
+    pending.innerText = patients.filter(p=>p.status=="⏳ Pending").length;
+    checked.innerText = patients.filter(p=>p.status=="✅ Checked").length;
+}
+
+/* EXPORT */
+function exportData(){
+    let data = JSON.stringify(patients);
+    let blob = new Blob([data], {type:"application/json"});
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download="patients.json";
+    a.click();
+}
+
+/* IMPORT */
+function importData(e){
+    let file = e.target.files[0];
+    let reader = new FileReader();
+
+    reader.onload = function(){
+        patients = JSON.parse(reader.result);
+        saveData();
+        displayPatients();
+    }
+
+    reader.readAsText(file);
+}
+
+</script>
+
+</body>
+</html>

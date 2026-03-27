@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            font-family: Arial;
+            margin-top: 100px;
+        }
+        input {
+            display: block;
+            margin: 10px auto;
+            padding: 10px;
+            width: 200px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #38bdf8;
+            border: none;
+            cursor: pointer;
+        }
+        #message {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Login</h1>
+
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<!-- Sa login button -->
+<button onclick="login()">Login</button>
+
+<script>
+    // Kunin ang username mula sa login
+    const username = localStorage.getItem('username');
+    document.getElementById('welcome').textContent = `Welcome back, ${username}!`;
+
+    function logout() {
+        localStorage.removeItem('username');
+        window.location.href = 'index.html';
+    }
+
+    // Function para mag-add ng post
+    function addPost() {
+        const postText = document.getElementById('newPost').value.trim();
+        if(postText === "") {
+            alert("Please write something before posting!");
+            return;
+        }
+
+        // Create a new post div
+        const newDiv = document.createElement('div');
+        newDiv.className = 'post';
+        newDiv.innerHTML = `<strong>${username}:</strong> ${postText}`;
+
+        // Add sa top ng feed
+        const feed = document.getElementById('feed');
+        feed.insertBefore(newDiv, feed.firstChild);
+
+        // Clear input
+        document.getElementById('newPost').value = "";
+    }
+</script>
+</body>
+</html>
+
